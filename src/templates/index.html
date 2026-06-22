@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PingBook — Table Tennis Booking</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>PingBook</h1>
+    <p>Book a table tennis table online</p>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash">
+          {% for category, msg in messages %}
+            <li class="{{ category }}">{{ msg }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <section>
+      <h2>Our Tables</h2>
+      <ul>
+        {% for table in tables %}
+          <li>{{ table.name }} — {{ table.location or 'TBC' }}</li>
+        {% else %}
+          <li>No tables configured.</li>
+        {% endfor %}
+      </ul>
+      <p><a href="{{ url_for('book') }}">Make a booking →</a></p>
+    </section>
+
+    <footer>
+      <small>Members get 10% off — ask at reception to register.</small>
+    </footer>
+  </main>
+</body>
+</html>

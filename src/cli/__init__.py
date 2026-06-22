@@ -1,0 +1,1 @@
+"""PingBook admin CLI."""

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Book a Table — PingBook</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Book a Table</h1>
+    <p><a href="{{ url_for('index') }}">← Back</a></p>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash">
+          {% for category, msg in messages %}
+            <li class="{{ category }}">{{ msg }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <form method="get" class="date-picker">
+      <label>
+        Date:
+        <input type="date" name="date" value="{{ date_str }}" required>
+      </label>
+
+      {% if date_str %}
+      <label>
+        Table:
+        <select name="table_id" required onchange="this.form.submit()">
+          <option value="">Select a table</option>
+          {% for table in tables %}
+            <option value="{{ table.id }}" {% if selected_table and selected_table.id == table.id %}selected{% endif %}>
+              {{ table.name }} ({{ table.location }})
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+      {% endif %}
+
+      {% if not selected_table %}
+      <button type="submit">Continue</button>
+      {% endif %}
+    </form>
+
+    {% if selected_table and date_str %}
+    <form method="post">
+      <input type="hidden" name="date" value="{{ date_str }}">
+      <input type="hidden" name="table_id" value="{{ selected_table.id }}">
+
+      <p>Booking <strong>{{ selected_table.name }}</strong> on {{ date_str }}</p>
+
+      <label>
+        Your name:
+        <input type="text" name="player_name" required>
+      </label>
+
+      <label>
+        Email (optional — members receive a discount):
+        <input type="email" name="player_email">
+      </label>
+
+      <label>
+        Start time:
+        <select name="start_time" required>
+          {% for slot in open_slots %}
+            <option value="{{ slot }}">{{ slot }}</option>
+          {% else %}
+            <option value="" disabled>No slots available</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <button type="submit" {% if not open_slots %}disabled{% endif %}>Confirm booking</button>
+    </form>
+    {% endif %}
+  </main>
+</body>
+</html>
